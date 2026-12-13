@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2022 Michael Ferguson
+ * Copyright (C) 2022-2026 Michael Ferguson
  * Copyright (C) 2014-2016 Fetch Robotics Inc.
  * Copyright (C) 2013-2014 Unbounded Robotics Inc.
  *
@@ -18,6 +18,7 @@
 
 // Author: Michael Ferguson
 
+#include <cmath>
 #include <robot_calibration/util/chain_manager.hpp>
 
 static const rclcpp::Logger LOGGER = rclcpp::get_logger("robot_calibration");
@@ -80,6 +81,8 @@ ChainManager::ChainManager(rclcpp::Node::SharedPtr node, long int wait_time) :
   // Parameter to limit settling timeout
   // <= 0.0 disables timeout
   settling_timeout_ = node->declare_parameter<double>("settling_timeout", 0.0);
+
+  velocity_threshold_ = node->declare_parameter<double>("velocity_threshold", 0.001);
 
   subscriber_ = node->create_subscription<sensor_msgs::msg::JointState>(
     "/joint_states", 10, std::bind(&ChainManager::stateCallback, this, std::placeholders::_1));
@@ -270,7 +273,7 @@ bool ChainManager::waitToSettle()
       for (size_t j = 0; j < state.name.size(); ++j)
       {
         // Is this joint even a concern?
-        if (fabs(state.velocity[j]) < 0.001)
+        if (std::fabs(state.velocity[j]) < velocity_threshold_)
           continue;
 
         for (size_t i = 0; i < controllers_.size(); ++i)
@@ -314,7 +317,8 @@ bool ChainManager::waitToSettle()
       }
     }
 
-    rclcpp::spin_some(node);
+    rclcpp::executors::SingleThreadedExecutor executor;
+    executor.spin_node_some(node);
   }
 
   return true;

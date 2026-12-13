@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.5)
+cmake_minimum_required(VERSION 3.14)
 project(robot_calibration)
 
 # Default to C99
@@ -15,9 +15,8 @@ if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
   add_compile_options(-Wall -Wextra -Wpedantic)
 endif()
 
-find_package(tinyxml2_vendor QUIET)
-find_package(TinyXML2)
-
+find_package(tinyxml2 REQUIRED CONFIG)
+find_package(Boost REQUIRED CONFIG)
 find_package(orocos_kdl REQUIRED)
 find_package(ament_cmake REQUIRED)
 find_package(camera_calibration_parsers REQUIRED)
@@ -134,7 +133,6 @@ target_link_libraries(calibrate
   ${robot_calibration_msgs_TARGETS}
   pluginlib::pluginlib
   rclcpp::rclcpp
-  #rclcpp_action::rclcpp_action
   rosbag2_cpp::rosbag2_cpp
 )
 
