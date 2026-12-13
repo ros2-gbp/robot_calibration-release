@@ -2,6 +2,11 @@
 Changelog for package robot_calibration_msgs
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+0.10.2 (2026-12-13)
+-------------------
+* bump cmake version (`#203 <https://github.com/mikeferguson/robot_calibration/issues/203>`_)
+* Contributors: Michael Ferguson
+
 0.10.1 (2026-01-26)
 -------------------
 
